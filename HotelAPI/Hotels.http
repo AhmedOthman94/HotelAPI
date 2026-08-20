@@ -1,0 +1,84 @@
+@HotelAPI_HostAddress = https://localhost:7044
+
+### 1. Get All Hotels
+GET {{HotelAPI_HostAddress}}/api/hotels
+Accept: application/json
+
+###
+
+### 2. Get Hotel By ID (Valid ID)
+GET {{HotelAPI_HostAddress}}/api/hotels/1
+Accept: application/json
+
+###
+
+### 3. Get Hotel By ID (Non-Existing ID -> Returns 404)
+GET {{HotelAPI_HostAddress}}/api/hotels/999
+Accept: application/json
+
+###
+
+### 4. Get Hotels By Country ID (e.g. CountryId = 1)
+GET {{HotelAPI_HostAddress}}/api/hotels/country/1
+Accept: application/json
+
+###
+
+### 5. Create New Hotel (POST)
+POST {{HotelAPI_HostAddress}}/api/hotels
+Content-Type: application/json
+
+{
+  "name": "Hilton Pyramids Golf",
+  "address": "6th of October City, Giza",
+  "rating": 4.6,
+  "countryId": 1
+}
+
+###
+
+### 6. Create Hotel Validation Error Test (Returns 400 Bad Request)
+POST {{HotelAPI_HostAddress}}/api/hotels
+Content-Type: application/json
+
+{
+  "name": "H",
+  "address": "",
+  "rating": 6.0,
+  "countryId": 0
+}
+
+###
+
+### 7. Update Existing Hotel (PUT)
+PUT {{HotelAPI_HostAddress}}/api/hotels/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Steigenberger El Tahrir Hotel & Suites",
+  "address": "Tahrir Square, Downtown, Cairo",
+  "rating": 4.8,
+  "countryId": 1
+}
+
+###
+
+### 8. Update Hotel ID Mismatch Test (Returns 400 Bad Request)
+PUT {{HotelAPI_HostAddress}}/api/hotels/1
+Content-Type: application/json
+
+{
+  "id": 2,
+  "name": "Steigenberger El Tahrir",
+  "address": "Tahrir Square, Cairo",
+  "rating": 4.5,
+  "countryId": 1
+}
+
+###
+
+### 9. Delete Hotel By ID (DELETE)
+DELETE {{HotelAPI_HostAddress}}/api/hotels/6
+
+###

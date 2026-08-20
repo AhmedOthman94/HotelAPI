@@ -1,6 +1,70 @@
-@HotelAPI_HostAddress = http://localhost:5033
+@HotelAPI_HostAddress = https://localhost:7044
 
-GET {{HotelAPI_HostAddress}}/weatherforecast/
+### 1. Get All Countries
+GET {{HotelAPI_HostAddress}}/api/countries
 Accept: application/json
+
+###
+
+### 2. Get Country By ID (Valid ID)
+GET {{HotelAPI_HostAddress}}/api/countries/3
+Accept: application/json
+
+###
+
+### 3. Get Country By ID (Non-Existing ID -> Returns 404)
+GET {{HotelAPI_HostAddress}}/api/countries/999
+Accept: application/json
+
+###
+
+### 4. Create New Country (POST)
+POST {{HotelAPI_HostAddress}}/api/countries
+Content-Type: application/json
+
+{
+  "name": "France",
+  "shortName": "FR"
+}
+
+###
+
+### 5. Create Country Validation Error Test (Returns 400 Bad Request)
+POST {{HotelAPI_HostAddress}}/api/countries
+Content-Type: application/json
+
+{
+  "name": "F",
+  "shortName": ""
+}
+
+###
+
+### 6. Update Existing Country (PUT)
+PUT {{HotelAPI_HostAddress}}/api/countries/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Arab Republic of Egypt",
+  "shortName": "EGY"
+}
+
+###
+
+### 7. Update Country ID Mismatch Test (Returns 400 Bad Request)
+PUT {{HotelAPI_HostAddress}}/api/countries/1
+Content-Type: application/json
+
+{
+  "id": 2,
+  "name": "Egypt",
+  "shortName": "EGY"
+}
+
+###
+
+### 8. Delete Country By ID (DELETE)
+DELETE {{HotelAPI_HostAddress}}/api/countries/4
 
 ###
