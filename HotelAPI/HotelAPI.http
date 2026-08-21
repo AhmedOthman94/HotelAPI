@@ -65,6 +65,6 @@ Content-Type: application/json
 ###
 
 ### 8. Delete Country By ID (DELETE)
-DELETE {{HotelAPI_HostAddress}}/api/countries/4
+DELETE {{HotelAPI_HostAddress}}/api/countries/5
 
 ###

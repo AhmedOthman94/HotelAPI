@@ -7,94 +7,113 @@ namespace HotelAPI.Controllers
 {
 	[Route("api/hotels")]
 	[ApiController]
-	public class HotelsController (IHotelService service)
-	: ControllerBase
+	public class HotelsController(IHotelService service) : ControllerBase
 	{
 		[HttpGet]
-		[ProducesResponseType(typeof(IEnumerable<HotelDto>), StatusCodes.Status200OK)]
-		public async Task<ActionResult<IEnumerable<HotelDto>>> GetAllHotels()
+		[ProducesResponseType(typeof(ApiResponse<IEnumerable<HotelDto>>), StatusCodes.Status200OK)]
+		public async Task<ActionResult<ApiResponse<IEnumerable<HotelDto>>>> GetAllHotels()
 		{
 			var hotels = await service.GetAllHotelsAsync();
 
-			return Ok(hotels);
+			var response = ApiResponse<IEnumerable<HotelDto>>
+				.Ok(hotels, "Hotels retrieved successfully.");
+
+			return Ok(response);
 		}
 
 		[HttpGet("{id:int}", Name = "GetHotelById")]
-		[ProducesResponseType(typeof(HotelDto), StatusCodes.Status200OK)]
-		[ProducesResponseType(StatusCodes.Status404NotFound)]
-		public async Task<ActionResult<HotelDto>> GetHotelById(int id)
+		[ProducesResponseType(typeof(ApiResponse<HotelDto>), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<ApiResponse<HotelDto>>> GetHotelById(int id)
 		{
 			var hotel = await service.GetHotelByIdAsync(id);
 			if (hotel is null)
 			{
-				return NotFound();
+				return NotFound(ApiResponse<object>
+					.NotFound($"Hotel with ID: {id} was not found."));
 			}
 
-			return Ok(hotel);
+			var response = ApiResponse<HotelDto>
+				.Ok(hotel, "Hotel retrieved successfully.");
+
+			return Ok(response);
 		}
 
 		[HttpGet("country/{countryId:int}")]
-		[ProducesResponseType(typeof(IEnumerable<HotelDto>), StatusCodes.Status200OK)]
-		public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotelsByCountryId(int countryId)
+		[ProducesResponseType(typeof(ApiResponse<IEnumerable<HotelDto>>), StatusCodes.Status200OK)]
+		public async Task<ActionResult<ApiResponse<IEnumerable<HotelDto>>>> GetHotelsByCountryId(int countryId)
 		{
 			var hotels = await service.GetHotelsByCountryIdAsync(countryId);
 
-			return Ok(hotels);
+			var response = ApiResponse<IEnumerable<HotelDto>>
+				.Ok(hotels, $"Hotels for country ID: {countryId} retrieved successfully.");
+
+			return Ok(response);
 		}
 
 		[HttpPost]
-		[ProducesResponseType(typeof(HotelDto), StatusCodes.Status201Created)]
-		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public async Task<ActionResult<HotelDto>> CreateHotel(
+		[ProducesResponseType(typeof(ApiResponse<HotelDto>), StatusCodes.Status201Created)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+		public async Task<ActionResult<ApiResponse<HotelDto>>> CreateHotel(
 							[FromBody] CreateHotelDto createHotelDto
 		)
 		{
 			var hotel = await service.CreateHotelAsync(createHotelDto);
 			if (hotel is null)
 			{
-				return BadRequest();
+				return BadRequest(ApiResponse<object>
+					.BadRequest("Valid hotel data required."));
 			}
 
-			return CreatedAtAction(nameof(GetHotelById),
-							new { id = hotel.Id },
-							hotel
+			var response = ApiResponse<HotelDto>
+				.CreatedAt(hotel, "Hotel created successfully.");
+
+			return CreatedAtAction(
+				nameof(GetHotelById),
+				new { id = hotel.Id },
+				response
 			);
 		}
 
 		[HttpPut("{id:int}")]
-		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		[ProducesResponseType(StatusCodes.Status404NotFound)]
-		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
 		public async Task<IActionResult> UpdateHotel(int id,
 							[FromBody] UpdateHotelDto updateHotelDto
 		)
 		{
-			if (id != updateHotelDto.Id) 
-			{ 
-				return BadRequest("Mismatch ID."); 
+			if (id != updateHotelDto.Id)
+			{
+				return BadRequest(ApiResponse<object>
+					.BadRequest("Mismatch ID."));
 			}
 
 			var isUpdated = await service.UpdateHotelAsync(id, updateHotelDto);
 			if (!isUpdated)
 			{
-				return NotFound();
+				return NotFound(ApiResponse<object>
+					.NotFound($"Hotel with ID: {id} was not found."));
 			}
 
-			return NoContent();
+			return Ok(ApiResponse<object>
+				.NoContent("Hotel updated successfully."));
 		}
 
 		[HttpDelete("{id:int}")]
-		[ProducesResponseType(StatusCodes.Status204NoContent)]
-		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
 		public async Task<IActionResult> DeleteHotel(int id)
 		{
 			var isDeleted = await service.DeleteHotelAsync(id);
 			if (!isDeleted)
 			{
-				return NotFound();
+				return NotFound(ApiResponse<object>
+					.NotFound($"Hotel with ID: {id} was not found."));
 			}
 
-			return NoContent();
+			return Ok(ApiResponse<object>
+				.NoContent("Hotel deleted successfully."));
 		}
 	}
 }
